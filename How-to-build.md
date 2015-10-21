@@ -4,12 +4,12 @@
   - CMake and make 
   - (Windows) MinGW compilation toolchain installed and PATH is properly set.
   - Doxygen(for documentation generation)
-  - HEIF Source Code repository is cloned to ImagingFileFormat/ directory.
+  - HEIF Source Code repository is cloned to heif/ directory.
 
 ## Compiling under Linux Environment
 In order to build HEIF Writer and Reader Library apply the following commands:
 >
-    cd ImagingFileFormat
+    cd heif
     mkdir build
     cd build
     cmake ..
@@ -29,7 +29,7 @@ After the above-listed steps, issue the following commands:
 ## Compiling under Windows Environment
 In order to build HEIF Writer and Reader Library using the MinGW Toolchain, apply the following commands:
 >
-    cd ImagingFileFormat
+    cd heif
     mkdir build
     cd build
     cmake .. -G "MinGW Makefiles"
