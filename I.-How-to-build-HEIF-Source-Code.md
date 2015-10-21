@@ -36,3 +36,9 @@ In order to build HEIF Writer and Reader Library using the MinGW Toolchain, appl
 	mingw32-make
 
 	The output executables are under \Bins and libraries are under their specific directories under \Srcs directory.
+
+## Optional: Generating the documentation:
+After the above-listed steps, issue the following commands:
+>
+    mingw32-make doc                           # Generate both Doxygen documentation
+    links Docs/doxygen_html/index.html # Optional: open generated Doxygen documentation index with Links web browser (press Ctrl-c to exit)
