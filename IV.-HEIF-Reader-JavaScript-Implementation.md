@@ -107,8 +107,7 @@ HevcDecoder, RequestContext and Payload objects are helper classes used in the H
 HevcDecoder decodes hevc encoded stream to RGBA image data.
 
 Example sequence diagram is shown below:
-<TODO: Insert image>
-![Sequence diagram](sequence.png)
+![Sequence diagram](https://github.com/nokiatech/heif/blob/master/Docs/sequence.png)
 
 ## Other Javascript files used in the examples ##
 The examples presented in the HEIF file format web site include the following JavaScript files to implement full HEIF file format support from parsing to rendering:
@@ -127,4 +126,4 @@ The examples presented in the HEIF file format web site include the following Ja
 
 The overall architecture for the examples is shown below
 <TODO: Insert image>
-![Overall architecture](heif_js_overall_architecture.png)
+![Overall architecture](https://github.com/nokiatech/heif/blob/master/Docs/heif_js_overall_architecture.png)
