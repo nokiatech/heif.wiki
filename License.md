@@ -1,6 +1,6 @@
 
-                     Nokia High-Efficiency Image File Format (HEIF) License
-                                             Version 1.0
+                        Nokia High-Efficiency Image File Format (HEIF) License
+                                            Version 1.0
 
 Copyright (c) 2015, Nokia Technologies Ltd.
 All rights reserved.
