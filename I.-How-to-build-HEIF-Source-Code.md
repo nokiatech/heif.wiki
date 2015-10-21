@@ -19,7 +19,7 @@ The output executables are under \Bins and libraries are under their specific di
 
 Note that you can provide additional CMake flags for default path and installation path. If they are not provided, default values (based on your Linux distro) applies.	
 
-## Optional: Generating the documentation:
+### Optional: Generating the documentation:
 After the above-listed steps, issue the following commands:
 >
     make doc                           # Generate both Doxygen documentation
@@ -37,7 +37,7 @@ In order to build HEIF Writer and Reader Library using the MinGW Toolchain, appl
 
 	The output executables are under \Bins and libraries are under their specific directories under \Srcs directory.
 
-## Optional: Generating the documentation:
+### Optional: Generating the documentation:
 After the above-listed steps, issue the following commands:
 >
     mingw32-make doc                           # Generate both Doxygen documentation
