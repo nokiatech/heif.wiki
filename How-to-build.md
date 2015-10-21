@@ -22,7 +22,7 @@ Note that you can provide additional CMake flags for default path and installati
 ## Optional: Generating the documentation:
 After the above-listed steps, issue the following commands:
 >
-    make doc                           # Generate both Doxygen and Sphinx documentation
+    make doc                           # Generate both Doxygen documentation
     links Docs/doxygen_html/index.html # Optional: open generated Doxygen documentation index with Links web browser (press Ctrl-c to exit)
 
 
