@@ -13,7 +13,8 @@ In order to build HEIF Writer and Reader Library apply the following commands:
     mkdir build
     cd build
     cmake ..
-	make
+    make
+
 
 The output executables are under \Bins and libraries are under their specific directories under \Srcs directory.
 
@@ -33,9 +34,10 @@ In order to build HEIF Writer and Reader Library using the MinGW Toolchain, appl
     mkdir build
     cd build
     cmake .. -G "MinGW Makefiles"
-	mingw32-make
+    mingw32-make
 
-	The output executables are under \Bins and libraries are under their specific directories under \Srcs directory.
+
+The output executables are under \Bins and libraries are under their specific directories under \Srcs directory.
 
 ### Optional: Generating the documentation:
 After the above-listed steps, issue the following commands:
