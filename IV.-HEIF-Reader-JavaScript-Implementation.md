@@ -3,6 +3,8 @@ This is a pre-built JavaScript port of the HEIF Reader library and API using Ems
 
 **All the JavaScript files can be found under the /JS directory of "gh-pages" branch.**
 
+Complete JsDoc documentation of the JavaScript API can be found **[here.](https://github.com/nokiatech/heif/blob/master/Docs/JavaScript/)**
+
 Please follow this **[link](https://nokiatech.github.io/heif/examples.html)** to see HEIF file examples that use the JavaScript implementation.  
 
 # HEIF Reader JavaScript Interface
@@ -107,7 +109,7 @@ HevcDecoder, RequestContext and Payload objects are helper classes used in the H
 HevcDecoder decodes hevc encoded stream to RGBA image data.
 
 Example sequence diagram is shown below:
-![Sequence diagram](https://github.com/nokiatech/heif/blob/master/Docs/sequence.png)
+![Sequence diagram](https://github.com/nokiatech/heif/blob/master/Docs/JavaScript/sequence.png)
 
 ## Other Javascript files used in the examples ##
 The examples presented in the HEIF file format web site include the following JavaScript files to implement full HEIF file format support from parsing to rendering:
@@ -126,4 +128,4 @@ The examples presented in the HEIF file format web site include the following Ja
 
 The overall architecture for the examples is shown below
 <TODO: Insert image>
-![Overall architecture](https://github.com/nokiatech/heif/blob/master/Docs/heif_js_overall_architecture.png)
+![Overall architecture](https://github.com/nokiatech/heif/blob/master/Docs/JavaScript/heif_js_overall_architecture.png)
