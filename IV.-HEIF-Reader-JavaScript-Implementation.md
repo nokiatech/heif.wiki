@@ -1,7 +1,7 @@
 # HEIF Reader JavaScript Implementation:
 This is a pre-built JavaScript port of the HEIF Reader library and API using Emscripten and asm.js. It can be used with an HEVC/H.265 decoder JavaScript implementation (such as [libde265.JS](http://www.libde265.org/blog/2014/04/10/libde265-js-javascript-hevch-265-bitstream-decoder/)) 
 
-**All the JavaScript files can be found under the /JS directory of "gh-pages" branch.**
+**All JavaScript files can be found under the /JS directory of [gh-pages](https://github.com/nokiatech/heif/tree/gh-pages) branch.**
 
 Complete JsDoc documentation of the JavaScript API can be found **[here.](https://github.com/nokiatech/heif/blob/master/Docs/JavaScript/)**
 
