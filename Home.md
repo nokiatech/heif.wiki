@@ -3,6 +3,10 @@ HEIF is a visual media container format standardized by the Moving Picture Exper
  
 Please follow this **[link](https://nokiatech.github.io/heif)** to access HEIF Web-Site. 
 
+**All JavaScript files can be found under the /JS directory of [gh-pages](https://github.com/nokiatech/heif/tree/gh-pages) branch.**
+
+**All example HEIF files can be found under the /content directory of [gh-pages](https://github.com/nokiatech/heif/tree/gh-pages) branch.**
+
 ## Features:
 HEIF is a media container format. It is not an image or video encoder per se. Hence, the quality of the visual media depends highly on the proper usage of visual media encoder (e.g. HEVC). Current standard allows containing High Efficiency Video Codec (HEVC, H.265) encoded bitstreams. This can be easily extended to future visual media codecs. It has many powerful features which are currently not present in other image file formats. Some of these features are:
 * Media data is encoded according to the High Efficiency Video Coding (HEVC) standard.
