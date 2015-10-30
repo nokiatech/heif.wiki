@@ -4,7 +4,9 @@
   - CMake and make 
   - (Windows) MinGW compilation toolchain installed and PATH is properly set.
   - Doxygen(for documentation generation)
-  - HEIF Source Code repository is cloned to heif/ directory.
+  - HEIF Source Code repository is cloned to heif/ directory:    
+**(from command line/terminal, just type in (with no quotations): 
+"git clone https://github.com/nokiatech/heif.git")**
 
 ## Compiling under Linux Environment
 In order to build HEIF Writer and Reader Library apply the following commands:
