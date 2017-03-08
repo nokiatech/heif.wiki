@@ -5,7 +5,7 @@ The usage is simply as follows:
 writer "JSON Configuration File".cfg
 
 ## HEIF Writer JSON Configuration Examples:
-Here are some example JSON configurations: 
+Here are some example JSON configurations:
 ### Single Image with Thumbnails:
 >
 	{
@@ -166,7 +166,7 @@ Here are some example JSON configurations:
 						"sync_rate" : "1"
 					}
 				]
-			}			
+			}
 			]
 	}
 
@@ -185,7 +185,7 @@ Here are some example JSON configurations:
 				"other" : ["msf1", "mif1","heic", "hevc"]
 			},
 			"prim_refr" : "3",
-			"prim_indx" : "1"		
+			"prim_indx" : "1"
 			},
 			"content":
 			[
@@ -251,7 +251,7 @@ Here are some example JSON configurations:
 					"disp_ydim" : "1080",
 					"disp_rate" : "1"
 				}
-			},	
+			},
 			{
 				"master":
 				{
@@ -277,7 +277,7 @@ Here are some example JSON configurations:
 					"disp_ydim" : "1080",
 					"disp_rate" : "1"
 				}
-			}		
+			}
 			]
 	}
 
@@ -534,7 +534,7 @@ Here are some example JSON configurations:
 		]
 	}
 
-Note that the generation of the HEVC encoded bitstream is out of the scope of HEIF Implementation and this repository. 
+Note that the generation of the HEVC encoded bitstream is out of the scope of HEIF Implementation and this repository.
 JSON Configuration also supports advanced features such as alternate groupings, auxiliary images and edit lists.
 Full list of JSON configuration options are as follows:
 ### HEIF JSON Configuration Format:
@@ -542,27 +542,27 @@ Full list of JSON configuration options are as follows:
 	# HEIF JSON Configuration Format
 	# This file lists the fields that are used by the writer.
 	# Every keys and values are input as strings.
-	# Note that this is an un-usable configuration file. 
+	# Note that this is an un-usable configuration file.
 	# All four-character codes (4CCs) are inherited from the HEIF and ISOBMFF standard.
 
 	{
 		"general": # This section contains all generic infomation about the file to be created
-		{   
+		{
 			"output": # This section contains all infomation related to the output file to be created by the writer.
 			{
 				"file_path" : "outputfile.heic" # The full path of the output file. A proper file extension must be given.
 			},
 			"brands": # This section contains all information related to the brand conformance of the generated output file.
 			{
-				"major" : "msf1", # 4CC value of the major brand. 
+				"major" : "msf1", # 4CC value of the major brand.
 				"other" : ["msf1", "heic", "hevc"] # an array of 4CC values that list the compatible brands.
 			}
 			"prim_refr" : "1000", # Reference ID for the primary item source (coming from the relevant uniq_bsid field)
-			"prim_indx" : "2" # 1-based index ID of the frame/image referenced by prim_refr bitstream. This item represents the primary item.  
-		},  
-		
+			"prim_indx" : "2" # 1-based index ID of the frame/image referenced by prim_refr bitstream. This item represents the primary item.
+		},
+
 		"content": # This section contains all information of the contents to be written in this file. The values used are for example purposes only...
-		[   
+		[
 			{ # Each member of this array shall contain at least one "master" image or image sequence encoded bitstream. There can be multiple "master" entries in one content member.
 				"master": # This section contains all information related to the master bitstream for this content.
 				{
@@ -578,8 +578,8 @@ Full list of JSON configuration options are as follows:
 					"disp_rate" : "60" # The display frame rate of the coded video.
 				},
 				"thumbs": # This section contains all information related to the thumbnail bitstreams for this content. It is an array.
-				[ 
-					{   
+				[
+					{
 						"uniq_bsid" : "2000", # A configuration-file-unique integer identifier for the bitstream of this content.
 						"file_path" : "test_master1.265", # Full path of the thumbnail encoded bitstream.
 						"edit_file" : "test_master1.edt", # Full path of the edit list json file, if edit list applies. This should be the same as in the master. Only used if "enc_type" is "trak".
@@ -593,9 +593,9 @@ Full list of JSON configuration options are as follows:
 					},
 					{
 						# Another thumbnail element can be listed here.
-					}				
+					}
 				]
-				"property": # Item properties can be listed here. These values only apply if the master's "encp_type" is "meta".  
+				"property": # Item properties can be listed here. These values only apply if the master's "encp_type" is "meta".
 				{ # Currently only 'irot' and 'rloc' are defined. The other descriptive properties may be added here.
 					"irot":
 					[ # Image rotation property as defined in the HEIF standard.
@@ -606,24 +606,24 @@ Full list of JSON configuration options are as follows:
 							"angle" : "90" # Rotation angle as defied in the HEIF standard. Can be 0, 90, 180 and 270.
 						},
 						{ # another 'irot' property can be listed here....
-							"essential" : "false", 
-							"refs_list" : ["1000"],  
-							"idxs_list" : [["3"]],  
+							"essential" : "false",
+							"refs_list" : ["1000"],
+							"idxs_list" : [["3"]],
 							"angle" : "180"
 						}
 					],
 					"rloc":
 					[ # Relative location property as defined in the HEIF standard.
-						{						
-							"essential" : "true", 
-							"refs_list" : ["1000"],  
-							"idxs_list" : [["3", "4"]],  
+						{
+							"essential" : "true",
+							"refs_list" : ["1000"],
+							"idxs_list" : [["3", "4"]],
 							"horizontal_offset" : "100", # horizontal offset value as integer
 							"vertical_offset"	: "200"  # vertical offset value as integer
 						},
-						{ # another 'rloc' property can be listed here....						
-							"refs_list" : ["1000"],  
-							"idxs_list" : [["6", "7","8"]],  
+						{ # another 'rloc' property can be listed here....
+							"refs_list" : ["1000"],
+							"idxs_list" : [["6", "7","8"]],
 							"horizontal_offset" : "250",
 							"vertical_offset"	: "350"
 						}
@@ -631,20 +631,20 @@ Full list of JSON configuration options are as follows:
 				}
 				"derived": #Derived image definitions can be listed here. References can be given to master and thumbnail bitstreams as well as other derived images
 				{
-					"clap": 
+					"clap":
 					[ # Clean aperture derived image as defined in the HEIF & ISOBMFF standard.
 						{
 							"uniq_bsid": "5000", # A configuration-file-unique integer identifier for this item.
 							"refs_list" : ["1000"], # The list of references. Their values come from the uniq_bsid fields.
 							"idxs_list" : [["1", "2","3"]], # 1-based indexes of the items in the referenced bitstreams. This is an array where each array element is also an array. The array elements map one-to-one to the references listed in the refs_list field.
 							"clapWidthN" : "1", # cleanApertureWidthN as defined in ISOBMFF standard.
-							"clapWidthD" : "2", # cleanApertureWidthD as defined in ISOBMFF standard. 
-							"clapHeightN" : "3", # cleanApertureHeight as defined in ISOBMFF standard. 
-							"clapHeightD" : "4", # cleanApertureHeightD as defined in ISOBMFF standard.	
+							"clapWidthD" : "2", # cleanApertureWidthD as defined in ISOBMFF standard.
+							"clapHeightN" : "3", # cleanApertureHeight as defined in ISOBMFF standard.
+							"clapHeightD" : "4", # cleanApertureHeightD as defined in ISOBMFF standard.
 							"horizOffN" : "60", # horizOffN as defined in ISOBMFF standard.
-							"horizOffD" : "70", # horizOffD as defined in ISOBMFF standard. 
+							"horizOffD" : "70", # horizOffD as defined in ISOBMFF standard.
 							"vertOffN" : "80", # vertOffN as defined in ISOBMFF standard.
-							"vertOffD" : "90" # vertOffD as defined in ISOBMFF standard.						
+							"vertOffD" : "90" # vertOffD as defined in ISOBMFF standard.
 						},
 						{
 							# another clean aperture item
@@ -654,19 +654,19 @@ Full list of JSON configuration options are as follows:
 					[ # Image rotation property as defined in the HEIF standard.
 						{
 							"uniq_bsid": "5001",
-							"refs_list" : ["1000"], 
-							"idxs_list" : [["1", "2","5"]], 
+							"refs_list" : ["1000"],
+							"idxs_list" : [["1", "2","5"]],
 							"angle" : "180"
 						},
 						{
 							# another image rotation item
-						}					
+						}
 					],
-					"iovl": 
+					"iovl":
 					[ # Image Overlay derived image item as defined in the HEIF standard.
 						{
 							"uniq_bsid": "5002",
-							"refs_list": ["1000", "2000"], # Two bitstream inputs are defined 
+							"refs_list": ["1000", "2000"], # Two bitstream inputs are defined
 							"idxs_list": [["1"], ["1", "2", "5"]], # from 1000, 1st image and from 2000 1st, 2nd and 5th images are to be taken
 							"canvas_fill": ["128", "128", "128", "0"], # canvas fill value as defined in HEIF standard
 							"output_width": "480", # output width value as defined in HEIF standard
@@ -675,15 +675,15 @@ Full list of JSON configuration options are as follows:
 						},
 						{
 							# another image overlay item
-						}					
+						}
 					],
-					"grid": 
+					"grid":
 					[ # Grid derived image item as defined in the HEIF standard.
 						{
 							"uniq_bsid": "7000",
-							"refs_list": ["1000", "5002"], # One bitstream input and a derived image input are defined 
+							"refs_list": ["1000", "5002"], # One bitstream input and a derived image input are defined
 							"idxs_list": [["1", "2", "5"],["1"]], # 4 item references are defined, 3 from 1000 and 5002 itself (1-based index refers to the item itself)
-							"output_width": "640", # output width value as defined in HEIF standard 
+							"output_width": "640", # output width value as defined in HEIF standard
 							"output_height": "480", # output height value as defined in HEIF standard
 							"rows": "2", # number of rows as defined in the HEIF standard
 							"columns": "2" # number of columns as defined in the HEIF standard
@@ -691,11 +691,11 @@ Full list of JSON configuration options are as follows:
 						{
 							# another grid item
 						}
-					],				
+					],
 					"pre-derived":
 					[ # Pre-derived coded images as defined in the HEIF standard.
 						{
-							"uniq_bsid": "8000", 
+							"uniq_bsid": "8000",
 							"pre_refs_list" : ["2000"],  # Here, a pre-derived coded image is defined for the first image of the bitstream of id 2000
 							"pre_idxs_list" : [["1"]],
 							"base_refs_list" : ["1000","5002"], # It is assumed that these two bitstreams contain the pre-drived coded images.
@@ -703,25 +703,25 @@ Full list of JSON configuration options are as follows:
 						},
 						{
 							# another pre-derived coded image item
-						}					
-					]				
-				}			
-				
+						}
+					]
+				}
+
 			},
 			{
 			  # Another content can be listed here... It has to contain a master bitstream and may contain thumbnails and more derived images and properties.
 			}
-		],   
+		],
 		"egroups": # This section provides all entity and track grouping information in this file. It is an array.
 		[
 			"altr": # This section provide all information of the group of type "altr". More groups can be defined in the future.
 			[ # The list below is a pair of numbers, the first in the pair identifies content with a matching uniq_bsid, and the second identifies sample/item.
-				{	
-					idxs_list: [["1000", "0"], ["2000", "1"]] # 0 as an index means that the whole track is being grouped. 
+				{
+					idxs_list: [["1000", "0"], ["2000", "1"]] # 0 as an index means that the whole track is being grouped.
 				},
-				{	
+				{
 					idxs_list: [["1000", "0"], ["2000", "0"]] # In this example, if both 1000 and 2000 are tracks, then they are made alternate tracks of each other.
-				}			
+				}
 			]
 		]
 	}
@@ -732,7 +732,7 @@ Edit Lists are provided externally to the configuration. The format of an edit l
 	# Edit List configuration Format
 	# Edit List information is provided as an external file to the HEIF configuration.
 	# There can be 3 types of edit units: empty, shift and dwell as defined in the ISOBMFF standard.
-	{  
+	{
 		"numb_rept": "2", # defines the number of times this edit list should be applied. "N" meand, this list is applied N times. "-1" means it is applied indefinitely (infinite loop)
 		"edit_unit":
 		[

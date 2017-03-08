@@ -1,11 +1,11 @@
 # Build Guide:
 
 ## Pre-requisites:
-  - CMake and make 
+  - CMake and make
   - (Windows) MinGW compilation toolchain installed and PATH is properly set.
   - Doxygen(for documentation generation)
-  - HEIF Source Code repository is cloned to heif/ directory:    
-**(from command line/terminal, just type in (with no quotations): 
+  - HEIF Source Code repository is cloned to heif/ directory:
+**(from command line/terminal, just type in (with no quotations):
 "git clone https://github.com/nokiatech/heif.git")**
 
 ## Compiling under Linux Environment
@@ -20,7 +20,7 @@ In order to build HEIF Writer and Reader Library apply the following commands:
 
 The output executables are under \Bins and libraries are under their specific directories under \Srcs directory.
 
-Note that you can provide additional CMake flags for default path and installation path. If they are not provided, default values (based on your Linux distro) applies.	
+Note that you can provide additional CMake flags for default path and installation path. If they are not provided, default values (based on your Linux distro) applies.
 
 ### Optional: Generating the documentation:
 After the above-listed steps, issue the following commands:
