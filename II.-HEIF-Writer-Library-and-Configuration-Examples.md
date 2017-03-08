@@ -534,6 +534,214 @@ Here are some example JSON configurations:
 		]
 	}
 
+### A simple two layer SHVC configuration:
+>
+	{
+		"general":
+		{
+			"output":
+			{
+				"file_path": "multilayer001.heic"
+			},
+			"brands":
+			{
+				"major": "heis",
+				"other": ["mif1", "heic", "heis"]
+			}
+		},
+		"content":
+		[
+			{
+				"master":
+				{
+					"uniq_bsid": "1",
+					"file_path": "B020.265",
+					"hdlr_type": "pict",
+					"code_type": "hvc1",
+					"encp_type": "meta"
+				},
+				"layers":
+				[
+					{
+						"uniq_bsid" : "2",
+						"base_refr" : "1",
+						"hdlr_type" : "pict",
+						"code_type" : "lhv1",
+						"tols_value" : 1
+					}
+				]
+			}
+		],
+		"egroups":
+		[
+			{
+				"altr":
+				[
+					{
+						"idxs_list": [["2", "1"], ["1", "1"]]
+					}
+				]
+			}
+		]
+	}
+
+### Two 2x2 grid of SHVC coded images. The first grid contains images of the base layer, and the second grid contains images with enhanced SNR:
+>
+	{
+		"general":
+		{
+			"output":
+			{
+				"file_path": "multilayer002.heic"
+			},
+			"brands":
+			{
+				"major": "heis",
+				"other": ["mif1", "heic", "heis"]
+			}
+		},
+		"content":
+		[
+			{
+				"master":
+				{
+					"uniq_bsid": "1",
+					"file_path": "B021.265",
+					"hdlr_type": "pict",
+					"code_type": "hvc1",
+					"encp_type": "meta"
+				},
+				"layers":
+				[
+					{
+						"uniq_bsid" : "2",
+						"base_refr" : "1",
+						"hdlr_type" : "pict",
+						"code_type" : "lhv1",
+						"tols_value" : 1
+					}
+				],
+				"derived":
+				{
+					"grid":
+					[
+						{
+							"uniq_bsid" : "3",
+							"refs_list" : ["1"],
+							"idxs_list" : [["1", "2", "3", "4"]],
+							"output_width" : "1024",
+							"output_height" : "512",
+							"rows" : "2",
+							"columns" : "2"
+						},
+						{
+							"uniq_bsid" : "4",
+							"refs_list" : ["2"],
+							"idxs_list" : [["1", "2", "3", "4"]],
+							"output_width" : "1024",
+							"output_height" : "512",
+							"rows" : "2",
+							"columns" : "2"
+						}
+					]
+				}
+			}
+		]
+	}
+
+### An HEVC coded stero pair linked with 'ster' grouping:
+>
+	{
+		"general":
+		{
+			"output":
+			{
+				"file_path": "multilayer003.heic"
+			},
+			"brands":
+			{
+				"major": "heic",
+				"other": ["mif1", "heic"]
+			}
+		},
+		"content":
+		[
+			{
+				"master":
+				{
+					"uniq_bsid": "1",
+					"file_path": "B022.265",
+					"hdlr_type": "pict",
+					"code_type": "hvc1",
+					"encp_type": "meta"
+				}
+			}
+		],
+		"egroups":
+		[
+			{
+				"ster":
+				[
+					{
+						"idxs_list": [["1", "1"], ["1", "2"]]
+					}
+				]
+			}
+		]
+	}
+
+### An SHVC coded image using an external AVC coded base layer:
+>
+	{
+		"general":
+		{
+			"output":
+			{
+				"file_path": "multilayer004.heic"
+			},
+			"brands":
+			{
+				"major": "heis",
+				"other": ["mif1", "heic", "heis", "avci"]
+			}
+		},
+		"content":
+		[
+			{
+				"master":
+				{
+					"uniq_bsid": "1",
+					"file_path": "B024.264",
+					"hdlr_type": "pict",
+					"code_type": "avc1",
+					"encp_type": "meta"
+				},
+				"layers":
+				[
+					{
+						"file_path" : "B023.265",
+						"uniq_bsid" : "2",
+						"base_refr" : "1",
+						"hdlr_type" : "pict",
+						"code_type" : "lhv1",
+						"tols_value" : 1
+					}
+				]
+			}
+		],
+		"egroups":
+		[
+			{
+				"altr":
+				[
+					{
+						"idxs_list": [["2", "1"], ["1", "1"]]
+					}
+				]
+			}
+		]
+	}
+
 Note that the generation of the HEVC encoded bitstream is out of the scope of HEIF Implementation and this repository.
 JSON Configuration also supports advanced features such as alternate groupings, auxiliary images and edit lists.
 Full list of JSON configuration options are as follows:
@@ -564,7 +772,7 @@ Full list of JSON configuration options are as follows:
 		"content": # This section contains all information of the contents to be written in this file. The values used are for example purposes only...
 		[
 			{ # Each member of this array shall contain at least one "master" image or image sequence encoded bitstream. There can be multiple "master" entries in one content member.
-				"master": # This section contains all information related to the master bitstream for this content.
+				"master": # This section contains all information related to the master bitstream for this content. In a multi-layered context, the master section defines the base-layer of the multi-layered stream.
 				{
 					"uniq_bsid" : "1000", # A configuration-file-unique integer identifier for the bitstream of this content.
 					"file_path" : "test_master1.265", # Full path of the master encoded bitstream.
@@ -595,6 +803,17 @@ Full list of JSON configuration options are as follows:
 						# Another thumbnail element can be listed here.
 					}
 				]
+				"layers": # This section contains all information related to layers in a scalable bitstream. It is an array.
+				[
+					{
+						"uniq_bsid" : "2", # A configuration-file-unique integer identifier for the layer of a bitstream of this content.
+						"base_refr" : "1", # A value used internally, and this value must be set equal to the uniq_bsid value of the base layer in the master section.
+						"hdlr_type" : "pict", # Handler type of the track or root level metabox as defined in te HEIF standard.
+						"code_type" : "lhv1", # The 4CC value of the codec used to encode the input bitstream. "lhv1" is for a layered HEVC (SHVC, MV-HEVC) bitstreams.
+						"tols_value" : 1, # The output layer set index value of the layer.
+					}
+				],
+
 				"property": # Item properties can be listed here. These values only apply if the master's "encp_type" is "meta".
 				{ # Currently only 'irot' and 'rloc' are defined. The other descriptive properties may be added here.
 					"irot":
@@ -714,15 +933,17 @@ Full list of JSON configuration options are as follows:
 		],
 		"egroups": # This section provides all entity and track grouping information in this file. It is an array.
 		[
-			"altr": # This section provide all information of the group of type "altr". More groups can be defined in the future.
-			[ # The list below is a pair of numbers, the first in the pair identifies content with a matching uniq_bsid, and the second identifies sample/item.
-				{
-					idxs_list: [["1000", "0"], ["2000", "1"]] # 0 as an index means that the whole track is being grouped.
-				},
-				{
-					idxs_list: [["1000", "0"], ["2000", "0"]] # In this example, if both 1000 and 2000 are tracks, then they are made alternate tracks of each other.
-				}
-			]
+			{
+				"altr": # This section provide all information of the group of type "altr". More groups can be defined in the future.
+				[ # The list below is a pair of numbers, the first in the pair identifies content with a matching uniq_bsid, and the second identifies sample/item.
+					{
+						idxs_list: [["1000", "0"], ["2000", "1"]] # 0 as an index means that the whole track is being grouped.
+					},
+					{
+						idxs_list: [["1000", "0"], ["2000", "0"]] # In this example, if both 1000 and 2000 are tracks, then they are made alternate tracks of each other.
+					}
+				]
+			}
 		]
 	}
 
