@@ -3,7 +3,7 @@ HEIF Reader API is designed to reflect the flexibility of the file format. It pr
 
 # Example HevcImageFileReader usage
 
-Here are some examples to demonstrate usage of the Reader API. Because of flexibility of the file format and the reader API, a lot of freedom is given to the player implementation. These simple examples make several assumptions about input files. Example code can also be found under the \Examples directory of the repository.
+Here are some examples to demonstrate usage of the Reader API. Because of flexibility of the file format and the reader API, a lot of freedom is given to the player implementation. These simple examples make several assumptions about input files.
 
 ## Access and read a cover image
 ```
