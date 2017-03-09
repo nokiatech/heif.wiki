@@ -846,6 +846,15 @@ Full list of JSON configuration options are as follows:
 							"horizontal_offset" : "250",
 							"vertical_offset"	: "350"
 						}
+					],
+					"imir":
+					[ # Image mirroring property as defined in the HEIF standard.
+						{
+							"refs_list" : ["1000"],
+							"idxs_list" : [["1"]],
+							"horiz_axis" : "false", # "false" specifies a vertical axis for mirroring, "true" specifies a horizontal axis.
+							"essential" : "false"
+						}
 					]
 				}
 				"derived": #Derived image definitions can be listed here. References can be given to master and thumbnail bitstreams as well as other derived images
@@ -879,6 +888,15 @@ Full list of JSON configuration options are as follows:
 						},
 						{
 							# another image rotation item
+						}
+					],
+					"imir":
+					[ # Image mirroring property as defined in the HEIF standard.
+						{
+							"uniq_bsid" : ["5003"],
+							"refs_list" : ["1000"],
+							"idxs_list" : [["1"]],
+							"horiz_axis" : "false" # "false" specifies a vertical axis for mirroring, "true" specifies a horizontal axis.
 						}
 					],
 					"iovl":
