@@ -1,4 +1,7 @@
-# HEIF Writer Library:
+## Deprecated in v3.0
+In v3.0 there is no longer executable or json configuration. Instead writer library / API is provided for frame-by-frame file writing,
+
+# HEIF Write Executable:
 HEIF Writer Library depends on a simple configuration data structure (Configuration structure defined in isomediafile.hpp). Configuration holds all the necessary information and external media data pointers. The Example HEIF Writer Application uses a JSON configuration file (of file type .cfg) in order to populate the Configuration data structure.
 
 The usage is simply as follows:
