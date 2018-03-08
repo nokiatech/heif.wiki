@@ -30,9 +30,7 @@ After the above-listed steps, issue the following commands:
 ## Compiling under Windows Environment
 In order to build HEIF Writer and Reader Library using the MSVS, apply the following commands:
 >
-    cd heif
-    mkdir build
-    cd build
+    cd heif/build
     cmake ..\srcs -G "Visual Studio 15 2017 Win64"
     cmake --build . --target ALL_BUILD --config Release
     
