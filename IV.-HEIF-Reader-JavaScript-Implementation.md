@@ -3,7 +3,7 @@ This is a pre-built JavaScript port of the HEIF Reader library and API using Ems
 
 **All JavaScript files can be found under the /JS directory of [gh-pages](https://github.com/nokiatech/heif/tree/gh-pages) branch.**
 
-Complete JsDoc documentation of the JavaScript API can be found **[here.](https://github.com/nokiatech/heif/blob/master/Docs/JavaScript/)**
+Complete JsDoc documentation of the JavaScript API can be found **[here.](https://github.com/nokiatech/heif/tree/v2.0/Docs/JavaScript/)**
 
 Please follow this **[link](https://nokiatech.github.io/heif/examples.html)** to see HEIF file examples that use the JavaScript implementation.
 
