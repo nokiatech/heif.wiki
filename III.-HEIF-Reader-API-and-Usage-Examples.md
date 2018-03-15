@@ -1,7 +1,7 @@
 # HEIF Reader API:
 HEIF Reader API is designed to reflect the flexibility of the file format. It provides mechanisms to query the file properties and retrieve images, samples, related initialization and metadata based on these properties.
 
-# Example HevcImageFileReader usage
+# Example Reader usage
 
 Here are some examples to demonstrate usage of the Reader API. Because of flexibility of the file format and the reader API, a lot of freedom is given to the player implementation. These simple examples make several assumptions about input files.
 
