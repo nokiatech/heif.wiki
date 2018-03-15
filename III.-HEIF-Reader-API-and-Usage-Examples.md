@@ -5,30 +5,31 @@ HEIF Reader API is designed to reflect the flexibility of the file format. It pr
 
 Here are some examples to demonstrate usage of the Reader API. Because of flexibility of the file format and the reader API, a lot of freedom is given to the player implementation. These simple examples make several assumptions about input files.
 
+Examples use HEIF conformance files as input. Please download them from: https://github.com/nokiatech/heif_conformance/
+
 ## Access and read a cover image
 ```
 void example1()
 {
-    HevcImageFileReader reader;
-    reader.initialize("test_001.heic");
-    const auto& properties = reader.getFileProperties();
+    auto* reader = Reader::Create();
+    // Input file available from https://github.com/nokiatech/heif_conformance
+    reader->initialize("C003.heic");
 
-    // Verify that the file has a cover image
-    if (not properties.fileFeature.hasFeature(ImageFileReaderInterface::FileFeature::HasCoverImage))
-    {
-        return; // Nothing to do, just return.
-    }
-
-    // The cover image is always located in the root level MetaBox, so get MetaBox context ID.
-    const uint32_t contextId = properties.rootLevelMetaBoxProperties.contextId;
+    FileInformation info;
+    reader->getFileInformation(info);
 
     // Find the item ID
-    const uint32_t itemId = reader.getCoverImageItemId(contextId);
+    ImageId itemId;
+    reader->getPrimaryItem(itemId);
 
-    ImageFileReaderInterface::DataVector data;
-    reader.getItemDataWithDecoderParameters(contextId, itemId, data);
+    uint64_t memoryBufferSize = 1024 * 1024;
+    char* memoryBuffer        = new char[memoryBufferSize];
+    reader->getItemDataWithDecoderParameters(itemId, memoryBuffer, memoryBufferSize);
 
     // Feed 'data' to decoder and display the cover image...
+
+    delete[] memoryBuffer;
+    Reader::Destroy(reader);
 }
 ```
 
@@ -36,41 +37,57 @@ void example1()
 ```
 void example2()
 {
-    HevcImageFileReader reader;
-    ImageFileReaderInterface::DataVector data;
-    ImageFileReaderInterface::IdVector itemIds;
+    Array<ImageId> itemIds;
+    uint64_t itemSize = 1024 * 1024;
+    char* itemData    = new char[itemSize];
 
-    reader.initialize("test_001.heic");
-    const auto& properties = reader.getFileProperties();
+    auto* reader = Reader::Create();
+
+    // Input file available from https://github.com/nokiatech/heif_conformance
+    reader->initialize("C012.heic");
+    FileInformation info;
+    if (reader->getFileInformation(info) != ErrorCode::OK)
+    {
+        // handle error here...
+        delete[] itemData;
+        return;
+    }
 
     // Verify that the file has one or several images in the MetaBox
-    if (not (properties.fileFeature.hasFeature(ImageFileReaderInterface::FileFeature::HasSingleImage) ||
-        properties.fileFeature.hasFeature(ImageFileReaderInterface::FileFeature::HasImageCollection)))
+    if (!(info.features & FileFeatureEnum::HasSingleImage ||
+          info.features & FileFeatureEnum::HasImageCollection))
     {
+        delete[] itemData;
         return;
     }
 
     // Find the item ID of the first master image
-    const uint32_t contextId = properties.rootLevelMetaBoxProperties.contextId;
-    reader.getItemListByType(contextId, "master", itemIds);
-    const uint32_t masterId = itemIds.at(0);
+    reader->getMasterImages(itemIds);
+    const ImageId masterId = itemIds[0];
 
-    const auto& metaBoxFeatures = properties.rootLevelMetaBoxProperties.metaBoxFeature; // For convenience
-    if (metaBoxFeatures.hasFeature(ImageFileReaderInterface::MetaBoxFeature::HasThumbnails))
+    const auto metaBoxFeatures = info.rootMetaBoxInformation.features;  // For convenience
+    if (metaBoxFeatures & MetaBoxFeatureEnum::HasThumbnails)
     {
         // Thumbnail references ('thmb') are from the thumbnail image to the master image
-        reader.getReferencedToItemListByType(contextId, masterId, "thmb", itemIds);
-        const uint32_t thumbnailId = itemIds.at(0);
+        reader->getReferencedToItemListByType(masterId, "thmb", itemIds);
+        const auto thumbnailId = itemIds[0];
 
-        reader.getItemDataWithDecoderParameters(contextId, thumbnailId, data);
-        // ...decode data and display the image, show master image later
+        if (reader->getItemDataWithDecoderParameters(thumbnailId.get(), itemData, itemSize) == ErrorCode::OK)
+        {
+            // ...decode data and display the image, show master image later
+        }
     }
     else
     {
         // There was no thumbnail, show just the master image
-        reader.getItemDataWithDecoderParameters(contextId, masterId, data);
-        // ...decode and display...
+        if (reader->getItemDataWithDecoderParameters(masterId.get(), itemData, itemSize) == ErrorCode::OK)
+        {
+            // ...decode and display...
+        }
     }
+
+    Reader::Destroy(reader);
+    delete[] itemData;
 }
 ```
 
@@ -78,33 +95,39 @@ void example2()
 ```
 void example3()
 {
-    HevcImageFileReader reader;
-    ImageFileReaderInterface::DataVector data;
-    typedef uint32_t MasterItemId;
-    typedef uint32_t ThumbnailItemId;
-    ImageFileReaderInterface::IdVector itemIds;
+    auto* reader = Reader::Create();
+    typedef ImageId MasterItemId;
+    typedef ImageId ThumbnailItemId;
+    Array<ImageId> itemIds;
     map<MasterItemId, ThumbnailItemId> imageMap;
 
-    reader.initialize("test_002.heic");
-    const auto& properties = reader.getFileProperties();
+    // Input file available from https://github.com/nokiatech/heif_conformance
+    reader->initialize("C012.heic");
+    FileInformation info;
+    reader->getFileInformation(info);
 
     // Find item IDs of master images
-    const uint32_t contextId = properties.rootLevelMetaBoxProperties.contextId;
-    reader.getItemListByType(contextId, "master", itemIds);
+    reader->getMasterImages(itemIds);
 
     // Find thumbnails for each master. There can be several thumbnails for one master image, get narrowest ones here.
     for (const auto masterId : itemIds)
     {
         // Thumbnail references ('thmb') are from the thumbnail image to the master image
-        ImageFileReaderInterface::IdVector thumbIds;
-        reader.getReferencedToItemListByType(contextId, masterId, "thmb", thumbIds);
+        Array<ImageId> thumbIds;
+        reader->getReferencedToItemListByType(masterId, "thmb", thumbIds);
 
-        const int thumbId = *min_element(thumbIds.cbegin(), thumbIds.cend(),
-            [&](uint32_t a, uint32_t b){ return (reader.getWidth(contextId, a) < reader.getWidth(contextId, b)); } );
-        imageMap[masterId] = thumbId;
+        const ImageId thumbId = *std::min_element(thumbIds.begin(), thumbIds.end(),
+                                                  [&](ImageId a, ImageId b) {
+                                                      uint32_t widthA, widthB;
+                                                      reader->getWidth(a, widthA);
+                                                      reader->getWidth(b, widthB);
+                                                      return (widthA < widthB);
+                                                  });
+        imageMap[masterId]    = thumbId;
     }
 
     // We have now item IDs of thumbnails and master images. Decode and show them from imageMap as wanted.
+    Reader::Destroy(reader);
 }
 ```
 
@@ -112,40 +135,47 @@ void example3()
 ```
 void example4()
 {
-    HevcImageFileReader reader;
-    ImageFileReaderInterface::IdVector itemIds;
+    auto* reader = Reader::Create();
+    Array<ImageId> itemIds;
 
-    reader.initialize("test_003.heic");
-    const auto& properties = reader.getFileProperties();
-    const uint32_t contextId = properties.rootLevelMetaBoxProperties.contextId;
+    // Input file available from https://github.com/nokiatech/heif_conformance
+    reader->initialize("C008.heic");
+    FileInformation info;
+    reader->getFileInformation(info);
 
     // Find item IDs of 'iden' (identity transformation) type derived images
-    reader.getItemListByType(contextId, "iden", itemIds);
+    reader->getItemListByType("iden", itemIds);
 
-    const uint32_t itemId = itemIds.at(0); // For demo purposes, assume there was one 'iden' item
+    const auto itemId = itemIds[0];  // For demo purposes, assume there was one 'iden' item
 
     // 'dimg' item reference points from the 'iden' derived item to the input(s) of the derivation
-    reader.getReferencedFromItemListByType(contextId, itemId, "dimg", itemIds);
-    const uint32_t sourceItemId = itemIds.at(0); // For demo purposes, assume there was one
+    Array<ImageId> referencedImages;
+    reader->getReferencedFromItemListByType(itemId, "dimg", referencedImages);
+    const ImageId sourceItemId = referencedImages[0];  // For demo purposes, assume there was one
 
     // Get 'iden' item properties to find out what kind of derivation it is
-    const auto itemProperties = reader.getItemProperties(contextId, itemId);
+    Array<ItemPropertyInfo> propertyInfos;
+    reader->getItemProperties(itemId, propertyInfos);
 
     unsigned int rotation = 0;
-    for (const auto& property : itemProperties)
+    for (const auto& property : propertyInfos)
     {
         // For example, handle 'irot' transformational property is anti-clockwise rotation
-        if (property.type == ImageFileReaderInterface::ItemPropertyType::IROT)
+        if (property.type == ItemPropertyType::IROT)
         {
             // Get property struct by index to access rotation angle
-            rotation = reader.getPropertyIrot(contextId, property.index).rotation;
-            break; // Assume only one property
+            Rotate irot;
+            reader->getProperty(property.index, irot);
+            rotation = irot.angle;
+            break;  // Assume only one property
         }
     }
 
     cout << "To render derived image item ID " << itemId << ":" << endl;
     cout << "-retrieve data for source image item ID " << sourceItemId << endl;
     cout << "-rotating image " << rotation << " degrees." << endl;
+
+    Reader::Destroy(reader);
 }
 ```
 
@@ -153,60 +183,65 @@ void example4()
 ```
 void example5()
 {
-    HevcImageFileReader reader;
-    ImageFileReaderInterface::IdVector itemIds;
+    auto* reader = Reader::Create();
+    Array<uint32_t> itemIds;
 
-    reader.initialize("test_011.heic");
-    const auto& properties = reader.getFileProperties();
+    // Input file available from https://github.com/nokiatech/heif_conformance
+    reader->initialize("C032.heic");
+    FileInformation info;
+    reader->getFileInformation(info);
 
     // Print information for every track read
-    for (const auto& trackProperties : properties.trackProperties)
+    for (const auto& trackProperties : info.trackInformation)
     {
-         const uint32_t contextId = trackProperties.first;
-         cout << "Track ID " << contextId << endl; // Context ID corresponds to the track ID
+        const auto sequenceId = trackProperties.trackId;
+        cout << "Track ID " << sequenceId << endl;  // Context ID corresponds to the track ID
 
-         if (trackProperties.second.trackFeature.hasFeature(ImageFileReaderInterface::TrackFeature::IsMasterImageSequence))
-         {
-             cout << "This is a master image sequence." << endl;
-         }
+        if (trackProperties.features & TrackFeatureEnum::IsMasterImageSequence)
+        {
+            cout << "This is a master image sequence." << endl;
+        }
 
-         if (trackProperties.second.trackFeature.hasFeature(ImageFileReaderInterface::TrackFeature::IsThumbnailImageSequence))
-         {
-             // Assume there is only one type track reference, so check reference type and master track ID(s) from the first one.
-             const auto tref = trackProperties.second.referenceTrackIds.cbegin();
-             cout << "Track reference type is '"<< tref->first << "'" << endl;
-             cout << "This is a thumbnail track for track ID ";
-             for (const auto masterTrackId : tref->second)
-             {
-                 cout << masterTrackId << endl;
-             }
-         }
+        if (trackProperties.features & TrackFeatureEnum::IsThumbnailImageSequence)
+        {
+            // Assume there is only one type track reference, so check reference type and master track ID(s) from the first one.
+            const auto tref = trackProperties.referenceTrackIds[0];
+            cout << "Track reference type is '" << tref.type.value << "'" << endl;
+            cout << "This is a thumbnail track for track ID ";
+            for (const auto masterTrackId : tref.trackIds)
+            {
+                cout << masterTrackId << endl;
+            }
+        }
 
-         ImageFileReaderInterface::TimestampMap timestamps;
-         reader.getItemTimestamps(contextId, timestamps);
-         cout << "Sample timestamps:" << endl;
-         for (const auto& timestamp : timestamps)
-         {
-             cout << " Timestamp=" << timestamp.first << "ms, sample ID=" << timestamp.second << endl;
-         }
+        Array<TimestampIDPair> timestamps;
+        reader->getItemTimestamps(sequenceId, timestamps);
+        cout << "Sample timestamps:" << endl;
+        for (const auto& timestamp : timestamps)
+        {
+            cout << " Timestamp=" << timestamp.timeStamp << "ms, sample ID=" << timestamp.itemId << endl;
+        }
 
-         for (const auto& sampleProperties : trackProperties.second.sampleProperties)
-         {
-             ImageFileReaderInterface::IdVector itemsToDecode;
-             const uint32_t sampleId = sampleProperties.first;
+        for (const auto& sampleProperties : trackProperties.sampleProperties)
+        {
+            // A sample might have decoding dependencies. The simplest way to handle this is just to always ask and
+            // decode all dependencies.
+            Array<SequenceImageId> itemsToDecode;
+            reader->getDecodeDependencies(sequenceId, sampleProperties.sampleId, itemsToDecode);
+            for (auto dependencyId : itemsToDecode)
+            {
+                uint64_t size    = 1024 * 1024;
+                char* sampleData = new char[size];
+                reader->getItemDataWithDecoderParameters(sequenceId, dependencyId, sampleData, size);
 
-             // A sample might have decoding dependencies. The simples way to handle this is just to always ask and
-             // decode all dependencies.
-             reader.getItemDecodeDependencies(contextId, sampleId, itemsToDecode);
-             for (auto dependencyId : itemsToDecode)
-             {
-                 ImageFileReaderInterface::DataVector data;
-                 reader.getItemDataWithDecoderParameters(contextId, dependencyId, data);
-                 // Feed data to decoder...
-             }
-             // Store or show the image...
-         }
-     }
+                // Feed data to decoder...
+
+                delete[] sampleData;
+            }
+            // Store or show the image...
+        }
+    }
+    Reader::Destroy(reader);
 }
 ```
 
@@ -214,25 +249,28 @@ void example5()
 ```
 void example6()
 {
-    HevcImageFileReader reader;
-    ImageFileReaderInterface::IdVector itemIds;
+    auto* reader = Reader::Create();
+    Array<uint32_t> itemIds;
 
-    reader.initialize("test_030_2.heic");
-    const auto& properties = reader.getFileProperties();
+    // Input file available from https://github.com/nokiatech/heif_conformance
+    reader->initialize("C032.heic");
+    FileInformation info;
+    reader->getFileInformation(info);
 
-    uint32_t trackId = 0;
+    SequenceId trackId = 0;
 
-    if (properties.trackProperties.size() > 0)
+    if (info.trackInformation.size > 0)
     {
-        auto iter = properties.trackProperties.cbegin(); // Get first image sequence track
-        trackId = iter->first;
-        const HevcImageFileReader::TrackProperties& trackProperties = iter->second;
+        const auto& trackInfo = info.trackInformation[0];
+        trackId               = trackInfo.trackId;
 
-        if (trackProperties.trackFeature.hasFeature(HevcImageFileReader::TrackFeature::HasAlternatives))
+        if (trackInfo.features & TrackFeatureEnum::HasAlternatives)
         {
-            const uint32_t alternativeTrackId = trackProperties.alternateTrackIds.at(0); // Take the first alternative
-            const auto alternativeWidth = reader.getDisplayWidth(alternativeTrackId);
-            const auto trackWidth = reader.getDisplayWidth(trackId);
+            const SequenceId alternativeTrackId = trackInfo.alternateTrackIds[0];  // Take the first alternative
+            uint32_t alternativeWidth;
+            reader->getDisplayWidth(alternativeTrackId, alternativeWidth);
+            uint32_t trackWidth;
+            reader->getDisplayWidth(trackId, trackWidth);
 
             if (trackWidth > alternativeWidth)
             {
@@ -241,5 +279,61 @@ void example6()
             }
         }
     }
+    Reader::Destroy(reader);
+}
+```
+
+## Read Exif metadata
+```
+void example8()
+{
+    auto* reader = Reader::Create();
+
+    // Try opening a file with an "Exif" item.
+    // The file is available from https://github.com/nokiatech/heif_conformance
+    if (reader->initialize("C034.heic") != ErrorCode::OK)
+    {
+        return;
+    }
+
+    FileInformation fileInfo{};
+    reader->getFileInformation(fileInfo);
+
+    // Find the primary item ID.
+    ImageId primaryItemId;
+    reader->getPrimaryItem(primaryItemId);
+
+    // Find item(s) referencing to the primary item with "cdsc" (content describes) item reference.
+    Array<ImageId> metadataIds;
+    reader->getReferencedToItemListByType(primaryItemId, "cdsc", metadataIds);
+    ImageId exifItemId = metadataIds[0];
+
+    // Optional: verify the item ID we got is really of "Exif" type.
+    FourCC itemType;
+    reader->getItemType(exifItemId, itemType);
+    if (itemType != "Exif")
+    {
+        return;
+    }
+
+    // Get item size from parsed information. For simplicity, assume it is the first and only non-image item in the file.
+    if (fileInfo.rootMetaBoxInformation.itemInformations[0].itemId != exifItemId)
+    {
+        return;
+    }
+    auto itemSize = fileInfo.rootMetaBoxInformation.itemInformations[0].size;
+
+    // Request item data.
+    char* memoryBuffer = new char[itemSize];
+    reader->getItemData(metadataIds[0], memoryBuffer, itemSize);
+
+    // Write Exif item data to a file.
+    // Note this data does not contain Exif payload only. The payload is preceded by 4-byte exif_tiff_header_offset field
+    // as defined by class ExifDataBlock() in ISO/IEC 23008-12:2017.
+    ofstream file("exifdata.bin", ios::out | ios::binary);
+    file.write(memoryBuffer, static_cast<std::streamsize>(itemSize));
+    delete[] memoryBuffer;
+
+    Reader::Destroy(reader);
 }
 ```
