@@ -2,7 +2,7 @@
 
 ## Prerequisites:
   - Prerequisites: **[cmake](https://cmake.org/)** and compiler supporting C++11 in PATH.
-  - Optional: **[Doxygen](http://www.stack.nl/~dimitri/doxygen/)** for documentation generation
+  - Optional: **[Doxygen](http://www.doxygen.nl/)** for documentation generation
   - HEIF Source Code repository is cloned. From command line/terminal:
      * `git clone https://github.com/nokiatech/heif.git`
 
@@ -58,7 +58,7 @@ cmake --build .
 
 ## Compiling for Android (Linux Environment)
 Extra prerequisites:
-* Android NDK installed and ANDROID_NDK enviroment variable defined.
+* Android NDK installed and ANDROID_NDK environment variable defined.
 
 Shell script is provided for convenience (uses Android NDK cmake toolchain file and targets API level 23):
 ```
